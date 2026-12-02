@@ -29,6 +29,7 @@ Every answer includes **direct jump-links** back to the forum threads (`https://
 - 🔎 **Deep Forum Search (`discourse_search`):** Search topics and posts by keywords, tags, or categories.
 - 📋 **Activity & Thread Summaries (`discourse_filter_topics`, `discourse_read_topic`):** Read complete discussions or latest activity feeds.
 - ✍️ **AI Draft Creation (`discourse_save_draft`):** Have your AI prepare topic or reply drafts with automatic category & tag selection. They appear directly in your web browser's forum composer (under `+ Neues Thema` ▾) for your final review before publishing.
+- 🖼️ **Image Uploads (`discourse_upload_file`):** Upload images from an allow-listed local folder and embed them in drafts and posts (opt-in via `--allowed_upload_paths`).
 - 🛡️ **Zero-Trust & Local-First Security:** No central token database. Your personal Discourse User API Key is generated locally via RSA keypair and stored in `~/.config/vcg-forum-mcp/profile.json` (chmod `0600`).
 - 🔐 **Safe by Default:** Read-only mode by default (`--read_only=true`). Write operations require explicit `--write` opt-in.
 
@@ -62,6 +63,9 @@ claude mcp add vcg-forum -- npx -y github:VibecodingGermany/VCG_Forum_MCP serve
 
 # Write-enabled (allows saving drafts & posting):
 claude mcp add vcg-forum -- npx -y github:VibecodingGermany/VCG_Forum_MCP serve --write
+
+# Write-enabled + local image uploads from one folder (see "Uploading Images" below):
+claude mcp add vcg-forum -- npx -y github:VibecodingGermany/VCG_Forum_MCP serve --write --allowed_upload_paths /absolute/path/to/images
 ```
 
 #### B) Claude Desktop / Cursor / Antigravity (`.mcp.json` / config)
@@ -81,6 +85,8 @@ claude mcp add vcg-forum -- npx -y github:VibecodingGermany/VCG_Forum_MCP serve 
 }
 ```
 
+To allow local image uploads, append `"--allowed_upload_paths", "/absolute/path/to/images"` to the `args` array.
+
 ---
 
 ## 💡 How to Use
@@ -92,12 +98,32 @@ Once connected, simply talk to your AI assistant:
 | **Search Knowledge** | *"Suche im Forum nach LiteLLM Setup und fasse die wichtigsten Erkenntnisse zusammen."* |
 | **Weekly Digest** | *"Was sind die heißesten Diskussionen der letzten 7 Tage im Forum? Gib mir direkte Links dazu."* |
 | **Create a Draft** | *"Erstelle mir einen Entwurf für ein neues Thema über unser MCP-Tool mit passender Kategorie und Tags."* |
+| **Upload Images** | *"Lade die drei PNGs aus `output/imagegen/forum-rag/` ins Forum hoch und binde sie in den Entwurf ein."* |
 
 ### 📌 Finding Your Drafts in the Forum
 When the AI creates a draft:
 1. Open [forum.vibecoding-germany.de](https://forum.vibecoding-germany.de).
 2. Click on **`+ Neues Thema`** (top left) or click the **arrow icon (▾)** next to it to open the list of all saved drafts.
 3. Review the text, check the pre-selected category and tags, and click **Thema erstellen**!
+
+### 🖼️ Uploading Images
+`discourse_upload_file` (write mode only) uploads an image to the forum and returns a `short_url` such as `upload://abc123.png`. Embed that URL in your draft or post markdown and Discourse renders the image.
+
+Local files are **disabled by default**. The underlying `@discourse/mcp` server only reads files from folders you explicitly allow — this prevents a prompt-injected AI from uploading arbitrary files (SSH keys, `.env`, …) to the forum. To enable uploads from a folder, pass it after `serve --write`:
+
+```bash
+# One folder:
+vcg-forum-mcp serve --write --allowed_upload_paths /absolute/path/to/images
+
+# Several folders, comma-separated (no globs):
+vcg-forum-mcp serve --write --allowed_upload_paths /path/one,/path/two
+```
+
+Rules:
+- Paths must be **absolute**. Subfolders of an allowed folder are included; symlinks are resolved before the check, so they cannot escape the allow-list.
+- Keep the list narrow (e.g. your project's `output/` folder), never your home directory.
+- Discourse enforces its own `max_image_size_kb` site setting (default 4 MB per image) — compress larger images first.
+- Remote `http(s)://` URLs and base64 `image_data` work without any allow-list.
 
 ---
 
@@ -107,9 +133,12 @@ When the AI creates a draft:
 vcg-forum-mcp login          # Interactive one-time authorization
 vcg-forum-mcp serve          # Start MCP server (read-only by default)
 vcg-forum-mcp serve --write  # Start MCP server with write/draft support
+vcg-forum-mcp serve --write --allowed_upload_paths /path/a,/path/b  # ...plus local image uploads from these folders
 vcg-forum-mcp config         # Print ready-to-use client snippets
 vcg-forum-mcp help           # Show available options
 ```
+
+Any other flag after `serve` (e.g. `--site`, `--log_level`, `--allowed_upload_paths`) is passed through unchanged to the underlying [`@discourse/mcp`](https://github.com/discourse/discourse-mcp) binary; `--write` is always applied last, so a passthrough flag can never silently enable writes.
 
 ---
 

@@ -128,6 +128,14 @@ claude mcp add vcg-forum -- vcg-forum-mcp serve
 claude mcp add vcg-forum -- vcg-forum-mcp serve --write
 ```
 
+### Write-enabled + local image uploads (opt-in)
+
+```bash
+claude mcp add vcg-forum -- vcg-forum-mcp serve --write --allowed_upload_paths /absolute/path/to/images
+```
+
+`discourse_upload_file` can only read local files from the folders you list here (absolute paths, comma-separated, subfolders included). Keep the list narrow — e.g. your project's `output/` folder — and see the section "🖼️ Uploading Images" in the [README](../README.md) for details and limits.
+
 This command adds the MCP server to Claude Code's config. You can also add the `.mcp.json` snippet manually:
 
 ```json

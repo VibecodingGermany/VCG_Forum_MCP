@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Configuration helpers: `vcg-forum-mcp config` prints `claude mcp add` commands and `.mcp.json` snippets (both read-only and write variants)
 - Complete documentation: `README.md`, `docs/SETUP.md`, `SECURITY.md`, `CONTRIBUTING.md`
 - Security hardening: no key logging, local `0600` profile storage, write gating, prompt-injection warnings
+- Image-upload documentation: README section "Uploading Images", `vcg-forum-mcp config` and `help` now show the `--allowed_upload_paths` opt-in for local uploads via `discourse_upload_file`
+
+### Fixed
+- `vcg-forum-mcp help` (and any other command) no longer truncates its output when stdout is a pipe on macOS — the CLI now sets `process.exitCode` instead of calling `process.exit()` right after printing
 
 ### Notes
 - The wrapper delegates all MCP logic to `@discourse/mcp`; custom forum tools should be contributed upstream

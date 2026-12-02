@@ -14,6 +14,8 @@ Usage:
 
 Options (serve):
   --write                       Enable write access (requires forum admin opt-in)
+  --allowed_upload_paths <dirs> Allow local image uploads (discourse_upload_file) from these
+                                absolute folders, comma-separated; off by default (needs --write)
   -- <args...>                  Extra args passed through to the underlying discourse-mcp binary
 
 Environment:

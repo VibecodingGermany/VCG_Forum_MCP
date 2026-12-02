@@ -54,5 +54,8 @@ function runServe(args) {
   return serve(extraArgs, { write });
 }
 
-const exitCode = main(process.argv.slice(2));
-process.exit(exitCode);
+// Set the exit code instead of calling process.exit(): on macOS, stdout to a pipe is
+// asynchronous, and process.exit() right after console.log truncates the output
+// (`vcg-forum-mcp help | less` lost everything past ~500 bytes). Every command is
+// synchronous (spawnSync / sync fs), so the process exits on its own once main returns.
+process.exitCode = main(process.argv.slice(2));
