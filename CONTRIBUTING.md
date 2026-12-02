@@ -10,7 +10,7 @@ This wrapper is intentionally **thin**. It bakes the VCG forum URL and onboardin
 
 - The wrapper is **write-scope limited to `trusted-coders` team members** (see `CODEOWNERS`).
 - Code is plain Node ESM with no build step — keep it simple.
-- The sole runtime dependency is pinned exactly to `@discourse/mcp@0.2.9`.
+- The sole runtime dependency is pinned exactly to `@discourse/mcp` (currently `0.3.1`); transitive security fixes go through `overrides` or the lockfile, never by forking upstream.
 
 ## Submitting a change
 

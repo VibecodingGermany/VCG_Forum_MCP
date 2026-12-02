@@ -59,15 +59,25 @@ Discourse enforces rate limits: **20 requests per minute, 2880 per day** per use
 
 ## Dependency security
 
-### Upstream dependency: @discourse/mcp@0.2.9
+### Upstream dependency: @discourse/mcp@0.3.1
 
-This wrapper depends on the official `@discourse/mcp` package (MIT-licensed, by Discourse Inc.). It is the **canonical MCP server for Discourse**.
+This wrapper depends on the official `@discourse/mcp` package (MIT-licensed, by Discourse Inc.), pinned exactly (`package.json`). It is the **canonical MCP server for Discourse**. MCP SDK and Zod are additionally forced to patched releases via `overrides`.
 
-**Known advisories:**
+**Status (2026-12-02):** `npm audit` reports **0 vulnerabilities** for the repository lockfile.
 
-- **Transitive: `@hono/node-server` (GHSA-frvp-7c67-39w9)** — a moderate path-traversal vulnerability in `serve-static` on Windows. **Not exploitable here:** this wrapper uses Discourse's stdio MCP server, never HTTP. The advisory is noted for completeness and tracked upstream.
+**Which transitive packages actually run.** `npm audit` regularly reports advisories in packages pulled in by the MCP SDK (`@modelcontextprotocol/sdk`): `cross-spawn`, `fast-uri`, `ip-address`, `hono`, `@hono/node-server`, `qs`, `express`. We measured which of them the server loads (module-resolution trace of `@discourse/mcp` 0.3.1 over stdio, both read-only and `--write`, including `tools/list` and search calls against a local test forum; evidence: `reports/v0.1.0/sprint-00/security-advisories-report.md`):
 
-- **If a new vulnerability is found in `@discourse/mcp`, we will pin an updated version immediately.** Keep this package updated via `npm outdated` and `npm update`.
+- **Never loaded:** `cross-spawn` (only used by the SDK's *client* stdio transport, which a server does not use), `express`, `qs`, `ip-address` (SDK's Express/OAuth helpers).
+- **Loaded, but not the vulnerable parts:** `@hono/node-server` (its entry module only; the Windows path-traversal in `serve-static`, GHSA-frvp-7c67-39w9, is not loaded) and `hono` (WebSocket helper only).
+- **Loaded:** `fast-uri`, via the JSON Schema validator `ajv`. It only processes the validator's built-in schema addresses; neither forum content nor requests from your assistant reach it.
+
+The wrapper itself starts upstream with Node's `spawnSync` and an argument array — it does not use `cross-spawn` or a shell.
+
+**What the repository lockfile does and does not cover.** It governs development and CI (`npm ci`). When you run the wrapper via `npx` or a global install, npm resolves the dependency tree itself at install time, and neither this lockfile nor the `overrides` field is guaranteed to apply there. A fresh install gets the newest versions allowed by upstream's ranges. `npx` keeps reusing its first download: to pick up patched versions, quit your AI client, delete the `_npx` folder in your npm cache (`npm config get cache`; on macOS/Linux usually `~/.npm/_npx`) and restart the client.
+
+**HTTP mode is not used.** The wrapper always runs `@discourse/mcp` over stdio. Upstream also offers a local HTTP mode (`--transport http`, or `"transport": "http"` in `profile.json`). It binds to `127.0.0.1` only and checks the `Host` header, but any program on your machine can then use the MCP server — with your forum key. Don't enable it unless you need it.
+
+**If a new vulnerability is found in `@discourse/mcp`, we pin an updated version.** Dependabot opens update PRs; check locally with `npm audit` and `npm outdated`.
 
 ### No install scripts
 
