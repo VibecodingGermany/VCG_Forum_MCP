@@ -219,9 +219,17 @@ A new key will be generated and saved. The old one is discarded.
 
 ### I'm getting rate-limited
 
-**Cause:** Discourse rate-limits API calls to 20 per minute, 2880 per day per user.
+**Cause:** Discourse limits each User API Key to **20 requests per minute and 2880 per day** (forum setting `max_user_api_reqs_per_minute`). Going over returns HTTP 429.
 
-**Fix:** Wait a few minutes. Your assistant will automatically retry after rate-limit errors.
+**What the server does (0.3.1 fixes, `serve` only):**
+
+- **Reads are retried.** GET and HEAD requests that get a 429, 502, 503 or 504 are retried. The wait comes from the `Retry-After` header first, then Discourse's `wait_seconds`, then exponential backoff. Each request has a total wait budget of **60 s** by default. Set `VCG_FORUM_MCP_MAX_RETRY_WAIT_SECONDS` to change it (max 3600). If the server asks for longer than the remaining budget, the request fails at once instead of waiting.
+- **Writes are never retried.** A rate-limited write fails immediately with a message. Check the forum before you try again, because a 502/503/504 on a write may still have been applied.
+- **Topic reads use fewer requests.** `discourse_read_topic` no longer sends an extra request that comes back empty once the last post has been read.
+
+**Fix:** Wait a minute or two and try again. If you hit the daily limit, wait until the next day. To run the stock `@discourse/mcp` without these fixes, set `VCG_FORUM_MCP_DISABLE_FIXES=1`.
+
+**Fixes only apply in a specific case.** They are active only when the installed `@discourse/mcp` is exactly 0.3.1 and each patched file matches the checksum it was made from. Otherwise the affected file runs unmodified (stock upstream) and the server prints a warning to stderr, one line per file (`[vcg-forum-mcp] WARNING: ...`). When the fixes are active, stderr shows `[vcg-forum-mcp] upstream fixes active for @discourse/mcp 0.3.1: ...`.
 
 ## Next steps
 

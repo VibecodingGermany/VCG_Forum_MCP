@@ -20,6 +20,11 @@ Options (serve):
 
 Environment:
   VCG_FORUM_MCP_ALLOW_WRITES=1  Same effect as --write
+  VCG_FORUM_MCP_MAX_RETRY_WAIT_SECONDS=<n>
+                                Max total wait per read request while retrying 429/502/503/504;
+                                default 60, max 3600 (writes are never retried)
+  VCG_FORUM_MCP_DISABLE_FIXES=1 Run stock @discourse/mcp without the rate-limit and
+                                read_topic pagination fixes
 
 Security:
   Your User API Key is never printed, logged, or committed anywhere. It is written

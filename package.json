@@ -12,6 +12,9 @@
   "bin": {
     "vcg-forum-mcp": "src/cli.js"
   },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
   "files": [
     "src"
   ],

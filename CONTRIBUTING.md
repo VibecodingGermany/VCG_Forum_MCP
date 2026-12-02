@@ -55,6 +55,27 @@ With a real profile (requires `vcg-forum-mcp login` first):
 node src/cli.js serve
 ```
 
+### Run the tests
+
+```bash
+npm test
+```
+
+The suite covers the rate-limit overlay (`src/overlay/`): retry policy, `Retry-After` handling, the `read_topic` pagination fix, the `VCG_FORUM_MCP_DISABLE_FIXES=1` switch, and an end-to-end run through `serve` against a fake forum. CI runs `npm test` as well.
+
+The guard test (`test/overlay.test.js`) checks that the installed `@discourse/mcp` is exactly the version in the overlay manifest and that the original files match their recorded SHA-256 hashes. It fails if `@discourse/mcp` changes. See "Updating `@discourse/mcp`" below before you fix it.
+
+### Testing a local build
+
+To try your changes as the `vcg-forum-mcp` command:
+
+```bash
+npm link
+vcg-forum-mcp serve
+```
+
+Without a real profile, `serve` exits with a login hint. To check the overlay, run `serve` with a profile and look at stderr. Either you see `upstream fixes active for @discourse/mcp 0.3.1: ...`, or you see a `WARNING` line that says which file was not patched and why. The status line goes to stderr only, because stdout carries the MCP protocol. To compare with the stock upstream, set `VCG_FORUM_MCP_DISABLE_FIXES=1`.
+
 ### Code style
 
 - **ESM only** — use `import`/`export`, no `require()` except for the two pinned `createRequire` calls in `src/cli.js` and `src/config.js`.
@@ -72,6 +93,9 @@ node src/cli.js serve
 ## Dependency updates
 
 - **`@discourse/mcp`** — only update if a new release fixes a bug or security issue. Coordinate with the team before bumping.
+  - Bumping the pin makes the overlay guard test fail on purpose. The rate-limit fixes are patched copies of specific upstream files, so they are not applied to any other version.
+  - To bump: take the new upstream `dist/http/client.js` and `dist/tools/builtin/read_topic.js`, re-apply the `VCG-FIX` changes under `src/overlay/discourse-mcp-<version>/`, update `TARGET_VERSION` and the SHA-256 values in `src/overlay/index.js`, then run `npm test`.
+  - Until that is done, `serve` still runs, but it uses the stock upstream and prints a warning.
 - **No new dependencies** without team discussion. Every dependency increases supply-chain risk and maintenance burden.
 
 ## Release process

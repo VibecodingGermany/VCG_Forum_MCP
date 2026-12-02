@@ -25,5 +25,5 @@ export function serve(extraArgs = [], { write = false } = {}) {
     args.push('--read_only=true', '--allow_writes=false');
   }
 
-  return runDiscourseMcp(args);
+  return runDiscourseMcp(args, { withFixes: true });
 }

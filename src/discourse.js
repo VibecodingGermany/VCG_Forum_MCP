@@ -39,9 +39,13 @@ export function resolveDiscourseMcpBin() {
  * so both interactive flows (login paste) and MCP stdio transport (serve) work
  * transparently. Returns the child's exit code (or 1 on spawn failure).
  */
-export function runDiscourseMcp(args) {
+export function runDiscourseMcp(args, { withFixes = false } = {}) {
   const binAbs = resolveDiscourseMcpBin();
-  const result = spawnSync(process.execPath, [binAbs, ...args], { stdio: 'inherit' });
+  // The overlay preload patches upstream modules in the child process only (see src/overlay/).
+  const nodeArgs = withFixes
+    ? ['--import', new URL('./overlay/register.js', import.meta.url).href]
+    : [];
+  const result = spawnSync(process.execPath, [...nodeArgs, binAbs, ...args], { stdio: 'inherit' });
 
   if (result.error) {
     console.error(`Failed to launch @discourse/mcp: ${result.error.message}`);
