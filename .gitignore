@@ -5,6 +5,8 @@ node_modules/
 dist/
 build/
 *.tsbuildinfo
+# ...except the overlay's patched copies of upstream dist/ files, which must ship (see src/overlay/).
+!/src/overlay/*/dist/
 
 # Env / secrets — NEVER commit
 .env

@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - `vcg-forum-mcp help` (and any other command) no longer truncates its output when stdout is a pipe on macOS — the CLI now sets `process.exitCode` instead of calling `process.exit()` right after printing
+- Rate limits (User API Key: 20 requests/min, 2880/day) are handled for `serve` on `@discourse/mcp` 0.3.1, which retried 429s with 250/500 ms delays, ignored `Retry-After`, and retried writes. Now only GET/HEAD are retried on 429/502/503/504, waiting for `Retry-After`, then Discourse's `wait_seconds`, then exponential backoff, within a 60 s per-request budget (`VCG_FORUM_MCP_MAX_RETRY_WAIT_SECONDS`, max 3600). Writes are never retried. The final error names the limit that was hit.
+- `discourse_read_topic` no longer sends an extra, always-empty request after the last post; pagination stops at `highest_post_number`.
+- The fixes are applied by a load-time overlay (`src/overlay/`) and only when the installed `@discourse/mcp` is exactly 0.3.1 and its files match the recorded SHA-256 hashes. Otherwise the stock upstream runs and a warning goes to stderr. `VCG_FORUM_MCP_DISABLE_FIXES=1` turns the overlay off.
 
 ### Security
 - Lockfile: `cross-spawn` 7.0.6 → 7.1.2 (GHSA-ghv9-86vm-4v8m, critical, Windows only); `npm audit` now reports 0 vulnerabilities. `@discourse/mcp` stays pinned at 0.3.1

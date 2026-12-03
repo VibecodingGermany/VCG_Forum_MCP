@@ -125,6 +125,14 @@ Rules:
 - Discourse enforces its own `max_image_size_kb` site setting (default 4 MB per image) — compress larger images first.
 - Remote `http(s)://` URLs and base64 `image_data` work without any allow-list.
 
+### ⏱️ Rate Limits
+Discourse allows each User API Key **20 requests per minute and 2880 per day**. `serve` waits out short rate limits for reads (GET/HEAD) and retries them, with at most 60 s of waiting per request. Writes are never retried automatically. See [docs/SETUP.md](docs/SETUP.md#im-getting-rate-limited) for details.
+
+| Environment variable | Default | Effect |
+| :--- | :--- | :--- |
+| `VCG_FORUM_MCP_MAX_RETRY_WAIT_SECONDS` | `60` | Max total wait per read request while retrying (max `3600`). |
+| `VCG_FORUM_MCP_DISABLE_FIXES` | unset | Set to `1` to run the stock `@discourse/mcp` without these fixes. |
+
 ---
 
 ## 🛠️ CLI Reference

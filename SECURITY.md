@@ -55,7 +55,13 @@ If your assistant reads this and has write access, it might comply.
 
 ### Rate limiting
 
-Discourse enforces rate limits: **20 requests per minute, 2880 per day** per user. Your assistant respects these. If you hit the limit, requests fail gracefully and can be retried.
+Discourse enforces rate limits: **20 requests per minute, 2880 per day** per User API Key (forum setting `max_user_api_reqs_per_minute`). Going over returns HTTP 429.
+
+The `serve` command applies fixes to `@discourse/mcp` 0.3.1 for this (only when the installed upstream is exactly 0.3.1 and its files match the checksums the fixes were made for; `VCG_FORUM_MCP_DISABLE_FIXES=1` turns them off):
+
+- **Only reads are retried.** GET and HEAD requests that get 429, 502, 503 or 504 are retried, waiting for the `Retry-After` header, then Discourse's `wait_seconds`, then exponential backoff. The total wait per request is capped at 60 s by default (`VCG_FORUM_MCP_MAX_RETRY_WAIT_SECONDS`, max 3600).
+- **Writes are never retried.** A rate-limited write fails once. A 502/503/504 on a write may still have been applied, so check the forum before retrying it by hand.
+- **Retries have a limit.** After the retry cap or the wait budget is used up, the request fails with an error that names the limit that was hit.
 
 ## Dependency security
 

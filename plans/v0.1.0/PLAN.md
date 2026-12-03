@@ -68,6 +68,7 @@ Rationale, evidence and sources: `reports/v0.1.0/sprint-00/00-research-synthesis
 | 02 | VCG onboarding + OSS hygiene (README, setup guide, SECURITY.md, MIT LICENSE, CODEOWNERS, .gitignore, .env.example) | @scribe + @security + @tester |
 | 03 | Write enablement + guardrails + trusted-coders pilot | @api-guardian + @builder + @tester |
 | 04 | *(deferred/optional)* Remote hosted endpoint (VPS OAuth bridge + KMS token custody) | @architect + @api-guardian |
+| 05 | Rate-limit fix: port the `@discourse/mcp` 0.3.1 overlay (retry policy, `read_topic` pagination, hash-gated) — [sprint-05-rate-limit-fix.md](sprint-05-rate-limit-fix.md) | @builder + @security + @scribe |
 
 ## 7. Top risks
 
